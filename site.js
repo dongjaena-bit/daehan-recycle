@@ -129,10 +129,21 @@
         // 시트에서 가져온 문자열도 HTML로 해석하지 않고 textContent로 표시합니다.
         if ($("priceTableBody") && Array.isArray(json.prices) && json.prices.length) {
           const fragment = document.createDocumentFragment();
+          let previous = null;
           json.prices.forEach(row => {
             if (!row || typeof row !== "object") return;
+            const values = ["item","spec","price","note"].map(key => String(row[key] ?? "").trim());
+            if (values.every(v => !v || /^[-–—_=]+$/.test(v))) return;
+            const item = values[0] || previous || "기타";
+            if (item !== previous) {
+              const heading = make("tr"), cell = make("td", "price-group-title", item + " 매입 단가");
+              cell.colSpan = 4; cell.style.cssText = "background:#10213a;color:#fff;font-weight:700;text-align:left;padding:13px 16px";
+              heading.append(cell); fragment.append(heading); previous = item;
+            }
             const tr = make("tr");
-            ["item","spec","price","note"].forEach(key => tr.append(make("td", "", row[key] ?? "")));
+            values[0] = item;
+            if (/^\d+(?:,\d{3})*$/.test(values[2])) values[2] = Number(values[2].replace(/,/g, "")).toLocaleString("ko-KR") + "원";
+            values.forEach((value,i) => tr.append(make("td", i === 2 ? "price-value" : "", value)));
             fragment.append(tr);
           });
           if (fragment.childNodes.length) $("priceTableBody").replaceChildren(fragment); else priceMessage("등록된 매입 기준 항목이 없습니다.");

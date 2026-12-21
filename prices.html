@@ -29,6 +29,11 @@
   }
   </script>
   <link rel="stylesheet" href="site.css">
+  <style>
+    #priceTableBody .price-group-title { background:#10213a; color:#fff; text-align:left; font-weight:700; padding:13px 16px; border-top:5px solid #fff; border-bottom:1px solid #29456a; }
+    #priceTableBody .price-value { color:#245eaa; font-weight:700; }
+    @media (max-width:600px) { #prices .table-shell table { min-width:0; width:100%; table-layout:fixed; } #prices .table-shell th, #prices .table-shell td { padding:9px 6px; font-size:12px; overflow-wrap:anywhere; } #priceTableBody .price-group-title { font-size:14px; padding:10px; } }
+  </style>
 </head>
 <body>
 <a href="#main" class="skip">본문 바로가기</a>
@@ -75,7 +80,7 @@
   </dialog>
 
 <noscript><p class="note">온라인 조회 및 신청에는 자바스크립트가 필요합니다. 010-7451-0186으로 전화 또는 문자 문의해 주세요.</p></noscript>
-<script src="site.js" defer></script>
+<script src="site.js?v=prices2" defer></script>
 
 </body>
 </html>
