@@ -74,7 +74,7 @@
 
 <script>
   // 새 매입문의 Apps Script 배포 URL만 이곳에 넣으세요.
-  const BOARD_URL = "";
+  const BOARD_URL = "https://script.google.com/macros/s/AKfycbxfRjqmKuhgKeK-ySpeg1cB4FqYX2K9UQ8y3VKrLRyn_le6wiP3VDsAIjw2CgHIxToEyA/exec";
   try {
     const link = new URL(BOARD_URL);
     if (link.origin === "https://script.google.com" && /^\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(link.pathname) && !link.search && !link.hash) {
