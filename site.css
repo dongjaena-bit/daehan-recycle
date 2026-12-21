@@ -193,3 +193,6 @@
  .home-menu-section{padding:34px 0}.page-context{padding:10px 0}
  #photoRecord .record-head{padding:18px}#photoRecord .record-content{padding:16px}
 }
+
+/* 매입문의 메뉴 추가 */
+@media(min-width:1001px){.nav{gap:clamp(11px,1.45vw,22px)}}
