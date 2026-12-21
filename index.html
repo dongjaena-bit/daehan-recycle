@@ -144,34 +144,39 @@
     @media(max-width:370px){.items-grid,.photos,.steps{grid-template-columns:1fr}.photo-card:last-child{grid-column:auto}.partner-grid{grid-template-columns:1fr}.hero .actions{flex-direction:column}.brand{font-size:17px}.header-in .btn{padding-inline:9px}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 
-    /* 매입 사진 갤러리: 실제 사용자 사진, 모바일 대응 */
-    #gallery .photos{grid-template-columns:repeat(4,minmax(0,1fr))}
-    #gallery .photo-feature{grid-column:span 2}
-    #gallery .photo-card:last-child{grid-column:auto}
-    #gallery .photo-box{display:block;width:100%;height:clamp(150px,17vw,220px);aspect-ratio:auto;padding:0;border:0;border-radius:0;cursor:zoom-in}
-    #gallery .photo-box img{object-fit:cover;object-position:center;transition:transform .2s}
-    #gallery .photo-open:hover img{transform:scale(1.025)}
-    #gallery .photo-expand{position:absolute;right:10px;bottom:10px;border-radius:6px;background:#10213ad9;color:#fff;padding:4px 9px;font-size:12px;font-weight:650;z-index:1}
-    #gallery figcaption{min-height:78px;overflow-wrap:anywhere}
-    #gallery .gallery-more{display:flex;justify-content:center;margin-top:20px}
-    #gallery .live-photo-status{position:absolute;inset:0;display:grid;place-content:center;padding:15px;text-align:center;color:var(--muted);background:var(--paper);font-size:13px}
-    #gallery .photo-box img[hidden],#gallery .live-photo-status[hidden]{display:none!important}
-    #gallery .live-photo-note{white-space:pre-line;margin-top:4px;line-height:1.5;font-size:12px;color:var(--muted)}
+    /* 매입 사진 게시판: 고정된 페이지 크기와 모바일 목록 */
+    #gallery .board-top{display:flex;justify-content:space-between;align-items:center;margin:0 0 9px;color:var(--muted);font-size:13px}
+    #gallery .board-list{padding:0;margin:0;list-style:none;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:white}
+    #gallery .board-entry+ .board-entry{border-top:1px solid var(--border)}
+    #gallery .board-row{width:100%;min-height:100px;display:grid;grid-template-columns:114px minmax(0,1fr) 26px;align-items:center;gap:19px;padding:12px 20px;border:0;background:white;color:var(--ink);text-align:left;cursor:pointer}
+    #gallery .board-row:hover{background:#f5f8fc}
+    #gallery .board-row:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+    #gallery .board-thumb{position:relative;display:grid;place-content:center;overflow:hidden;width:114px;height:76px;border-radius:8px;background:#edf2f8;color:var(--muted);font-size:12px}
+    #gallery .board-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    #gallery .board-copy{display:grid;gap:4px;min-width:0}
+    #gallery .board-title{font-size:17px;font-weight:750;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+    #gallery .board-meta,#gallery .board-summary{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:13px;color:var(--muted)}
+    #gallery .board-arrow{font-size:31px;color:#51749b;line-height:1;text-align:center}
+    #gallery .board-pager{display:flex;justify-content:center;gap:12px;align-items:center;margin:20px 0 0}
+    #gallery .board-pager .btn{min-height:40px;padding:9px 16px;font-size:13px}
+    #gallery .board-pager .btn:disabled{opacity:.4;cursor:default}
+    #gallery .board-page-label{min-width:70px;text-align:center;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
     footer .admin-link{display:inline-flex;align-items:center;margin-top:12px;padding:7px 11px;border:1px solid #506582;border-radius:7px;font-size:12px;color:#c5dfff}
     footer .admin-link:hover{background:#253d5b}
     #galleryModal{width:min(980px,calc(100% - 28px));max-height:92vh;padding:18px}
-    #galleryModal img{display:block;max-width:100%;width:auto;height:auto;max-height:70vh;object-fit:contain;margin:0 auto;border-radius:8px}
-    #galleryModal .dialog-head{margin-bottom:12px}
-    #galleryModal .dialog-head h2{font-size:20px}
+    #galleryModal img{display:block;max-width:100%;width:auto;height:auto;max-height:66vh;object-fit:contain;margin:0 auto;border-radius:8px}
+    #galleryModal .dialog-head{margin-bottom:8px}
+    #galleryModal .dialog-head h2{font-size:20px;overflow-wrap:anywhere}
+    #galleryDetailMeta{margin:0 0 15px;font-size:13px;color:var(--muted)}
+    #galleryDetailNote{white-space:pre-line;overflow-wrap:anywhere;margin:15px 0 0;color:var(--ink)}
+    #galleryDetailStatus{text-align:center;padding:24px}
     @media(max-width:760px){
-      #gallery .photos{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-      #gallery .photo-feature{grid-column:1/-1}
-      #gallery .photo-box{height:clamp(130px,40vw,205px)}
-      #gallery .photo-feature .photo-box{height:clamp(180px,59vw,260px)}
-      #gallery figcaption{min-height:70px}
-      #gallery figcaption strong{font-size:14px}
+      #gallery .board-row{grid-template-columns:82px minmax(0,1fr) 14px;gap:10px;padding:10px;min-height:82px}
+      #gallery .board-thumb{width:82px;height:62px}
+      #gallery .board-title{font-size:15px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+      #gallery .board-meta,#gallery .board-summary{font-size:12px}
+      #gallery .board-arrow{font-size:24px}
     }
-    @media(max-width:370px){#gallery .photos{grid-template-columns:1fr}#gallery .photo-feature{grid-column:auto}#gallery .photo-box{height:190px}}
   </style>
 </head>
 <body>
@@ -255,11 +260,16 @@
     </section>
     <section class="section" id="gallery">
       <div class="wrap">
-        <div class="section-head"><h2>매입 및 수거 현장</h2><p>대한리사이클의 실제 매입 물량과 방문수거 작업입니다. 사진을 누르면 크게 보실 수 있습니다.</p></div>
+        <div class="section-head"><h2>매입 및 수거 현장</h2><p>대한리사이클의 실제 매입 사례입니다. 제목을 누르면 사진과 수거 상세 내용을 확인할 수 있습니다.</p></div>
         <p id="galleryMessage" class="notice-message" role="status">매입 사진을 불러오는 중입니다.</p>
         <div id="liveGallery" hidden>
-          <div class="photos" id="livePhotos"></div>
-          <div class="gallery-more" id="galleryMoreWrap" hidden><button class="btn outline" type="button" id="galleryMore">사진 더 보기</button></div>
+          <div class="board-top"><span id="galleryTotal"></span><span>최신 등록순</span></div>
+          <ul class="board-list" id="livePhotos" aria-label="매입 사진 게시글"></ul>
+          <nav class="board-pager" id="galleryPager" aria-label="매입사진 페이지" hidden>
+            <button class="btn outline" type="button" id="galleryPrev">이전</button>
+            <span class="board-page-label" id="galleryPageLabel" aria-live="polite"></span>
+            <button class="btn outline" type="button" id="galleryNext">다음</button>
+          </nav>
         </div>
       </div>
     </section>
@@ -363,7 +373,11 @@
       <h2 id="galleryTitle">매입 및 수거 현장 사진</h2>
       <button type="button" class="dialog-close" id="closeGallery" aria-label="사진 닫기">×</button>
     </div>
-    <img id="galleryLarge" alt="">
+    <p id="galleryDetailMeta" hidden></p>
+    <p id="galleryDetailStatus" role="status" hidden></p>
+    <button class="btn outline" id="galleryDetailRetry" type="button" hidden>사진 다시 불러오기</button>
+    <img id="galleryLarge" alt="" hidden>
+    <p id="galleryDetailNote" hidden></p>
   </dialog>
   <noscript><p class="note">온라인 신청 및 기준표 조회에는 자바스크립트가 필요합니다. 010-7451-0186으로 전화 또는 문자 문의해 주세요.</p></noscript>
   <script>
@@ -530,29 +544,26 @@
       const dialog = document.getElementById("galleryModal");
       const large = document.getElementById("galleryLarge");
       const title = document.getElementById("galleryTitle");
-      const gallery = document.getElementById("gallery");
+      const detailMeta = document.getElementById("galleryDetailMeta");
+      const detailNote = document.getElementById("galleryDetailNote");
+      const detailStatus = document.getElementById("galleryDetailStatus");
+      const detailRetry = document.getElementById("galleryDetailRetry");
       const live = document.getElementById("liveGallery");
       const list = document.getElementById("livePhotos");
-      const moreWrap = document.getElementById("galleryMoreWrap");
-      const more = document.getElementById("galleryMore");
+      const pager = document.getElementById("galleryPager");
+      const prev = document.getElementById("galleryPrev");
+      const next = document.getElementById("galleryNext");
+      const pageLabel = document.getElementById("galleryPageLabel");
+      const totalLabel = document.getElementById("galleryTotal");
       const galleryMessage = document.getElementById("galleryMessage");
-      const photoStates = new WeakMap();
-      let photos = [], shown = 0, active = 0;
-      const queue = [];
-      const PAGE_SIZE = 8;
+      const PAGE_SIZE = 5;
       const MAX_BASE64 = 1024000;
-
-      function openPhoto(button) {
-        const image = button.querySelector("img");
-        if (!image || !image.getAttribute("src")) return;
-        title.textContent = button.closest("figure").querySelector("figcaption strong").textContent;
-        large.src = image.currentSrc || image.src;
-        large.alt = image.alt;
-        if (!dialog.open) dialog.showModal();
-      }
-      document.getElementById("closeGallery").addEventListener("click", () => dialog.close());
-      dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
-      dialog.addEventListener("close", () => large.removeAttribute("src"));
+      const ID_PATTERN = /^[A-Za-z0-9_-]{10,200}$/;
+      const rowState = new WeakMap();
+      const images = new Map();
+      const pending = new Map();
+      const queue = [];
+      let photos = [], page = 1, active = 0, detailToken = 0, currentDetail = null;
 
       async function queryGallery(action, id) {
         const url = new URL(GOOGLE_SCRIPT_URL);
@@ -576,107 +587,168 @@
           job().finally(() => { active--; pump(); });
         }
       }
-
-      function loadPhoto(button) {
-        const state = photoStates.get(button);
-        if (!state) return Promise.resolve(true);
-        if (state.loaded) return Promise.resolve(true);
-        if (state.pending) return state.pending;
-        const status = button.querySelector(".live-photo-status");
-        const img = button.querySelector("img");
-        status.textContent = "사진 불러오는 중…";
-        state.pending = new Promise(resolve => {
+      function loadImage(id) {
+        if (images.has(id)) {
+          const value = images.get(id);
+          images.delete(id); images.set(id, value);
+          return Promise.resolve(value);
+        }
+        if (pending.has(id)) return pending.get(id);
+        const promise = new Promise((resolve, reject) => {
           queue.push(async () => {
-            let ok = false;
             try {
-              const data = await queryGallery("photo", state.id);
-              if (typeof data.base64 !== "string" || data.base64.length > MAX_BASE64 ||
-                !/^[A-Za-z0-9+/]+={0,2}$/.test(data.base64)) throw new Error("Invalid image");
-              await new Promise((res, rej) => {
-                img.onload = res;
-                img.onerror = rej;
-                img.src = "data:image/jpeg;base64," + data.base64;
-              });
-              img.hidden = false;
-              status.hidden = true;
-              button.querySelector(".photo-expand").hidden = false;
-              state.loaded = true;
-              ok = true;
-            } catch {
-              img.hidden = true;
-              img.removeAttribute("src");
-              status.hidden = false;
-              status.textContent = "사진을 눌러 다시 불러오기";
-            } finally {
-              img.onload = null;
-              img.onerror = null;
-              state.pending = null;
-              resolve(ok);
-            }
+              const data = await queryGallery("photo", id);
+              if (typeof data.base64 !== "string" || !data.base64.length || data.base64.length > MAX_BASE64 ||
+                  !/^[A-Za-z0-9+/]+={0,2}$/.test(data.base64)) throw new Error("Invalid image");
+              const src = "data:image/jpeg;base64," + data.base64;
+              images.set(id, src);
+              while (images.size > 12) images.delete(images.keys().next().value);
+              resolve(src);
+            } catch (e) { reject(e); }
+            finally { pending.delete(id); }
           });
         });
+        pending.set(id, promise);
         pump();
-        return state.pending;
+        return promise;
       }
 
+      function metaText(p) {
+        return [p.date, p.region].filter(Boolean).join(" · ");
+      }
+      function prettyDate(date, created) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(date)) return date;
+        if (typeof created === "string") {
+          const dt = new Date(created);
+          if (!Number.isNaN(dt.valueOf())) {
+            return new Intl.DateTimeFormat("ko-KR", {timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"}).format(dt) + " 등록";
+          }
+        }
+        return "";
+      }
+      function cleanPhoto(p) {
+        if (!p || typeof p.id !== "string" || !ID_PATTERN.test(p.id)) return null;
+        const text = (key,n) => typeof p[key] === "string" ? p[key].trim().slice(0,n) : "";
+        return {id:p.id,title:text("title",80)||"매입 및 수거 현장",region:text("region",50),
+                date:prettyDate(text("date",10),p.created),note:text("note",300)};
+      }
+      async function showDetail(p) {
+        currentDetail = p;
+        const token = ++detailToken;
+        title.textContent = p.title;
+        detailMeta.textContent = metaText(p);
+        detailMeta.hidden = !detailMeta.textContent;
+        detailNote.textContent = p.note;
+        detailNote.hidden = !p.note;
+        large.hidden = true;
+        large.removeAttribute("src");
+        large.alt = p.title;
+        detailStatus.textContent = "사진을 불러오는 중입니다.";
+        detailStatus.hidden = false;
+        detailRetry.hidden = true;
+        if (!dialog.open) dialog.showModal();
+        try {
+          const src = await loadImage(p.id);
+          if (token !== detailToken || !dialog.open) return;
+          large.onerror = () => {
+            if (token !== detailToken) return;
+            images.delete(p.id); large.hidden = true; detailStatus.hidden = false;
+            detailStatus.textContent = "사진을 표시하지 못했습니다.";
+            detailRetry.hidden = false;
+          };
+          large.onload = () => {
+            if (token !== detailToken || !dialog.open) return;
+            large.hidden = false; detailStatus.hidden = true;
+          };
+          large.src = src;
+        } catch {
+          if (token !== detailToken || !dialog.open) return;
+          detailStatus.textContent = "사진을 불러오지 못했습니다.";
+          detailRetry.hidden = false;
+        }
+      }
+      detailRetry.addEventListener("click", () => { if (currentDetail) showDetail(currentDetail); });
+      document.getElementById("closeGallery").addEventListener("click", () => dialog.close());
+      dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
+      dialog.addEventListener("close", () => {
+        detailToken++;
+        currentDetail = null;
+        large.onload = null; large.onerror = null;
+        large.removeAttribute("src"); large.hidden = true;
+      });
+
+      async function loadThumbnail(button) {
+        const state = rowState.get(button);
+        if (!state || !button.isConnected || state.started) return;
+        state.started = true;
+        const p = state.photo, img = button.querySelector("img"), placeholder = button.querySelector(".board-thumb-status");
+        try {
+          const src = await loadImage(p.id);
+          if (!button.isConnected) return;
+          img.onload = () => { img.hidden = false; placeholder.hidden = true; };
+          img.onerror = () => { images.delete(p.id); placeholder.textContent = "사진 보기"; };
+          img.src = src;
+        } catch { placeholder.textContent = "사진 보기"; }
+      }
       const observer = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
         entries.forEach(entry => {
           if (!entry.isIntersecting) return;
           observer.unobserve(entry.target);
-          loadPhoto(entry.target);
+          loadThumbnail(entry.target);
         });
-      }, {rootMargin:"300px 0px"}) : null;
+      }, {rootMargin:"180px 0px"}) : null;
 
-      function addPhoto(p) {
-        const figure = make("figure", "photo-card");
-        const button = make("button", "photo-box photo-open");
-        const name = String(p.title || "매입 현장").slice(0,80);
+      function addRow(p) {
+        const row = make("li","board-entry");
+        const button = make("button","board-row");
         button.type = "button";
-        button.setAttribute("aria-label", name + " 사진 확대 보기");
+        button.setAttribute("aria-label", p.title + " 상세 보기");
+        const thumb = make("span","board-thumb");
         const img = make("img");
-        img.alt = name;
-        img.decoding = "async";
-        img.hidden = true;
-        const status = make("span","live-photo-status","사진 불러오는 중…");
-        const expand = make("span","photo-expand","확대");
-        expand.hidden = true;
-        expand.setAttribute("aria-hidden","true");
-        button.append(img,status,expand);
-        const caption = make("figcaption");
-        caption.append(make("strong","",name));
-        const detail = [String(p.date || "").slice(0,10),String(p.region || "").slice(0,50)].filter(Boolean).join(" · ");
-        if (detail) caption.append(make("small","",detail));
-        if (p.note) caption.append(make("p","live-photo-note",String(p.note).slice(0,300)));
-        figure.append(button,caption);
-        photoStates.set(button,{id:p.id,loaded:false,pending:null});
-        list.append(figure);
-        if (observer) observer.observe(button); else loadPhoto(button);
+        img.alt = ""; img.decoding = "async"; img.hidden = true;
+        thumb.append(img,make("span","board-thumb-status","사진 보기"));
+        const copy = make("span","board-copy");
+        copy.append(make("strong","board-title",p.title));
+        const details = metaText(p);
+        if (details) copy.append(make("span","board-meta",details));
+        if (p.note) copy.append(make("span","board-summary",p.note));
+        const arrow = make("span","board-arrow","›");
+        arrow.setAttribute("aria-hidden","true");
+        button.append(thumb,copy,arrow);
+        row.append(button);
+        rowState.set(button,{photo:p,started:false});
+        button.addEventListener("click", () => showDetail(p));
+        list.append(row);
+        if (observer) observer.observe(button); else loadThumbnail(button);
       }
-      function showNext() {
-        const next = photos.slice(shown, shown + PAGE_SIZE);
-        next.forEach(addPhoto);
-        shown += next.length;
-        moreWrap.hidden = shown >= photos.length;
+
+      function renderPage(target) {
+        const pages = Math.max(1,Math.ceil(photos.length/PAGE_SIZE));
+        page = Math.max(1,Math.min(target,pages));
+        if (observer) observer.disconnect();
+        list.replaceChildren();
+        photos.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE).forEach(addRow);
+        totalLabel.textContent = "총 " + photos.length + "건";
+        pageLabel.textContent = page + " / " + pages;
+        prev.disabled = page === 1;
+        next.disabled = page === pages;
+        pager.hidden = pages <= 1;
       }
-      more.addEventListener("click", showNext);
-      gallery.addEventListener("click", async e => {
-        const button = e.target.closest(".photo-open");
-        if (!button || !gallery.contains(button)) return;
-        if (observer) observer.unobserve(button);
-        if (await loadPhoto(button)) openPhoto(button);
-      });
+      prev.addEventListener("click",() => renderPage(page-1));
+      next.addEventListener("click",() => renderPage(page+1));
+
       async function start() {
         try {
           const data = await queryGallery("gallery");
           if (!Array.isArray(data.photos)) throw new Error("Invalid gallery list");
-          photos = data.photos.filter(p => p && typeof p.id === "string" && /^[A-Za-z0-9_-]{10,200}$/.test(p.id)).slice(0,60);
+          photos = data.photos.map(cleanPhoto).filter(Boolean).slice(0,60);
           if (!photos.length) {
             galleryMessage.textContent = "아직 등록된 매입 사진이 없습니다.";
             return;
           }
           live.hidden = false;
           galleryMessage.hidden = true;
-          showNext();
+          renderPage(1);
         } catch {
           galleryMessage.textContent = "매입 사진을 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.";
         }
