@@ -152,7 +152,16 @@
     #gallery .photo-box img{object-fit:cover;object-position:center;transition:transform .2s}
     #gallery .photo-open:hover img{transform:scale(1.025)}
     #gallery .photo-expand{position:absolute;right:10px;bottom:10px;border-radius:6px;background:#10213ad9;color:#fff;padding:4px 9px;font-size:12px;font-weight:650;z-index:1}
-    #gallery figcaption{min-height:78px}
+    #gallery figcaption{min-height:78px;overflow-wrap:anywhere}
+    #gallery .live-gallery-heading{margin:0 0 15px}
+    #gallery .live-gallery-heading h3,#gallery .gallery-old-heading{font-size:19px;font-weight:750}
+    #gallery .gallery-old-heading{margin:32px 0 15px}
+    #gallery .gallery-more{display:flex;justify-content:center;margin-top:20px}
+    #gallery .live-photo-status{position:absolute;inset:0;display:grid;place-content:center;padding:15px;text-align:center;color:var(--muted);background:var(--paper);font-size:13px}
+    #gallery .photo-box img[hidden],#gallery .live-photo-status[hidden]{display:none!important}
+    #gallery .live-photo-note{white-space:pre-line;margin-top:4px;line-height:1.5;font-size:12px;color:var(--muted)}
+    footer .admin-link{display:inline-flex;align-items:center;margin-top:12px;padding:7px 11px;border:1px solid #506582;border-radius:7px;font-size:12px;color:#c5dfff}
+    footer .admin-link:hover{background:#253d5b}
     #galleryModal{width:min(980px,calc(100% - 28px));max-height:92vh;padding:18px}
     #galleryModal img{display:block;max-width:100%;width:auto;height:auto;max-height:70vh;object-fit:contain;margin:0 auto;border-radius:8px}
     #galleryModal .dialog-head{margin-bottom:12px}
@@ -249,7 +258,13 @@
     </section>
     <section class="section" id="gallery">
       <div class="wrap">
-        <div class="section-head"><h2>매입 및 수거 현장</h2><p>대한리사이클의 실제 매입 물량과 방문수거 작업입니다. 사진을 누르면 원본을 크게 보실 수 있습니다.</p></div>
+        <div class="section-head"><h2>매입 및 수거 현장</h2><p>대한리사이클의 실제 매입 물량과 방문수거 작업입니다. 사진을 누르면 크게 보실 수 있습니다.</p></div>
+        <div id="liveGallery" hidden>
+          <div class="live-gallery-heading"><h3>최근 매입 및 수거 사진</h3></div>
+          <div class="photos" id="livePhotos"></div>
+          <div class="gallery-more" id="galleryMoreWrap" hidden><button class="btn outline" type="button" id="galleryMore">사진 더 보기</button></div>
+        </div>
+        <h3 class="gallery-old-heading" id="galleryOldHeading" hidden>이전 매입 및 수거 사진</h3>
         <div class="photos">
           <figure class="photo-card photo-feature">
             <button type="button" class="photo-box photo-open" aria-label="일산 폐컴퓨터 방문수거 사진 확대 보기">
@@ -382,6 +397,7 @@
       <p>주요 업무: 폐컴퓨터·전자기판 PCB·전자부품·불용 전산장비 매입 및 방문수거</p>
       <p>서비스 지역: 서울·인천 컴퓨터 1대부터 방문수거 / 경기·지방 일정 협의 후 방문</p>
       <p>매입 및 수거 문의: <a class="footer-link" href="tel:01074510186">010-7451-0186</a></p>
+      <a class="admin-link" href="https://script.google.com/macros/s/AKfycbx3nTe9XnWMs7WzobSPsYcBw9lo_yEqbjruSCFuZ_4WKPdmVzFMLOXT7n3mpufKrcCyMg/exec" target="_blank" rel="noopener noreferrer">관리자 전용 · 사진 등록</a>
       <p style="margin-top:18px;color:#90a4bf">© 2026 대한리사이클. All rights reserved.</p>
     </div>
   </footer>
@@ -565,21 +581,159 @@
   </script>
   <script>
     (() => {
+      "use strict";
       const dialog = document.getElementById("galleryModal");
       const large = document.getElementById("galleryLarge");
       const title = document.getElementById("galleryTitle");
-      document.querySelectorAll("#gallery .photo-open").forEach(button => {
-        button.addEventListener("click", () => {
-          const image = button.querySelector("img");
-          title.textContent = button.closest("figure").querySelector("figcaption strong").textContent;
-          large.src = image.currentSrc || image.src;
-          large.alt = image.alt;
-          dialog.showModal();
-        });
-      });
+      const gallery = document.getElementById("gallery");
+      const live = document.getElementById("liveGallery");
+      const list = document.getElementById("livePhotos");
+      const moreWrap = document.getElementById("galleryMoreWrap");
+      const more = document.getElementById("galleryMore");
+      const oldHeading = document.getElementById("galleryOldHeading");
+      const photoStates = new WeakMap();
+      let photos = [], shown = 0, active = 0;
+      const queue = [];
+      const PAGE_SIZE = 8;
+      const MAX_BASE64 = 1024000;
+
+      function openPhoto(button) {
+        const image = button.querySelector("img");
+        if (!image || !image.getAttribute("src")) return;
+        title.textContent = button.closest("figure").querySelector("figcaption strong").textContent;
+        large.src = image.currentSrc || image.src;
+        large.alt = image.alt;
+        if (!dialog.open) dialog.showModal();
+      }
       document.getElementById("closeGallery").addEventListener("click", () => dialog.close());
       dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
       dialog.addEventListener("close", () => large.removeAttribute("src"));
+
+      async function queryGallery(action, id) {
+        const url = new URL(GOOGLE_SCRIPT_URL);
+        url.searchParams.set("action", action);
+        if (id) url.searchParams.set("id", id);
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 30000);
+        try {
+          const res = await fetch(url.href, {cache:"no-store", credentials:"omit", signal:controller.signal});
+          if (!res.ok) throw new Error("Gallery request failed");
+          const data = await res.json();
+          if (!data || data.ok !== true) throw new Error("Gallery unavailable");
+          return data;
+        } finally { clearTimeout(timer); }
+      }
+
+      function pump() {
+        while (active < 2 && queue.length) {
+          const job = queue.shift();
+          active++;
+          job().finally(() => { active--; pump(); });
+        }
+      }
+
+      function loadPhoto(button) {
+        const state = photoStates.get(button);
+        if (!state) return Promise.resolve(true);
+        if (state.loaded) return Promise.resolve(true);
+        if (state.pending) return state.pending;
+        const status = button.querySelector(".live-photo-status");
+        const img = button.querySelector("img");
+        status.textContent = "사진 불러오는 중…";
+        state.pending = new Promise(resolve => {
+          queue.push(async () => {
+            let ok = false;
+            try {
+              const data = await queryGallery("photo", state.id);
+              if (typeof data.base64 !== "string" || data.base64.length > MAX_BASE64 ||
+                !/^[A-Za-z0-9+/]+={0,2}$/.test(data.base64)) throw new Error("Invalid image");
+              await new Promise((res, rej) => {
+                img.onload = res;
+                img.onerror = rej;
+                img.src = "data:image/jpeg;base64," + data.base64;
+              });
+              img.hidden = false;
+              status.hidden = true;
+              button.querySelector(".photo-expand").hidden = false;
+              state.loaded = true;
+              ok = true;
+            } catch {
+              img.hidden = true;
+              img.removeAttribute("src");
+              status.hidden = false;
+              status.textContent = "사진을 눌러 다시 불러오기";
+            } finally {
+              img.onload = null;
+              img.onerror = null;
+              state.pending = null;
+              resolve(ok);
+            }
+          });
+        });
+        pump();
+        return state.pending;
+      }
+
+      const observer = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          observer.unobserve(entry.target);
+          loadPhoto(entry.target);
+        });
+      }, {rootMargin:"300px 0px"}) : null;
+
+      function addPhoto(p) {
+        const figure = make("figure", "photo-card");
+        const button = make("button", "photo-box photo-open");
+        const name = String(p.title || "매입 현장").slice(0,80);
+        button.type = "button";
+        button.setAttribute("aria-label", name + " 사진 확대 보기");
+        const img = make("img");
+        img.alt = name;
+        img.decoding = "async";
+        img.hidden = true;
+        const status = make("span","live-photo-status","사진 불러오는 중…");
+        const expand = make("span","photo-expand","확대");
+        expand.hidden = true;
+        expand.setAttribute("aria-hidden","true");
+        button.append(img,status,expand);
+        const caption = make("figcaption");
+        caption.append(make("strong","",name));
+        const detail = [String(p.date || "").slice(0,10),String(p.region || "").slice(0,50)].filter(Boolean).join(" · ");
+        if (detail) caption.append(make("small","",detail));
+        if (p.note) caption.append(make("p","live-photo-note",String(p.note).slice(0,300)));
+        figure.append(button,caption);
+        photoStates.set(button,{id:p.id,loaded:false,pending:null});
+        list.append(figure);
+        if (observer) observer.observe(button); else loadPhoto(button);
+      }
+      function showNext() {
+        const next = photos.slice(shown, shown + PAGE_SIZE);
+        next.forEach(addPhoto);
+        shown += next.length;
+        moreWrap.hidden = shown >= photos.length;
+      }
+      more.addEventListener("click", showNext);
+      gallery.addEventListener("click", async e => {
+        const button = e.target.closest(".photo-open");
+        if (!button || !gallery.contains(button)) return;
+        if (observer) observer.unobserve(button);
+        if (await loadPhoto(button)) openPhoto(button);
+      });
+      async function start() {
+        try {
+          const data = await queryGallery("gallery");
+          if (!Array.isArray(data.photos)) return;
+          photos = data.photos.filter(p => p && typeof p.id === "string" && /^[A-Za-z0-9_-]{10,200}$/.test(p.id)).slice(0,60);
+          if (!photos.length) return;
+          live.hidden = false;
+          oldHeading.hidden = false;
+          showNext();
+        } catch {
+          // 새 사진 조회 실패 시에도 기존 7장과 홈페이지의 나머지 기능은 그대로 표시합니다.
+        }
+      }
+      start();
     })();
   </script>
 </body>
